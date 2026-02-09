@@ -1,0 +1,124 @@
+# Production values for todo-chatbot
+# Secure and optimized for production deployment
+
+frontend:
+  replicaCount: 3  # Increased for high availability
+  image:
+    repository: todo-frontend
+    pullPolicy: Always  # Always check for updates in production
+    tag: "latest"  # Use specific version in production
+  service:
+    type: LoadBalancer  # Expose externally in production
+    port: 3000
+  ingress:
+    enabled: true  # Enable ingress in production
+    className: "nginx"
+    annotations:
+      kubernetes.io/ingress.class: nginx
+      kubernetes.io/tls-acme: "true"
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+    hosts:
+      - host: todo.example.com
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: todo-tls-secret
+        hosts:
+          - todo.example.com
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 512Mi
+
+backend:
+  replicaCount: 3  # Increased for high availability
+  image:
+    repository: todo-backend
+    pullPolicy: Always  # Always check for updates in production
+    tag: "latest"  # Use specific version in production
+  service:
+    type: ClusterIP  # Internal service in production
+    port: 8000
+  ingress:
+    enabled: true  # Enable ingress in production
+    className: "nginx"
+    annotations:
+      kubernetes.io/ingress.class: nginx
+      kubernetes.io/tls-acme: "true"
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+    hosts:
+      - host: api.todo.example.com
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: todo-api-tls-secret
+        hosts:
+          - api.todo.example.com
+  env:
+    # Production environment variables
+    DATABASE_URL: "postgresql://prod_user:prod_password@prod-db-host:5432/prod_db"
+    JWT_SECRET: ""  # Empty - should be provided via secret
+    BETTER_AUTH_SECRET: ""  # Empty - should be provided via secret
+    OPENAI_API_KEY: ""  # Empty - should be provided via secret
+  resources:
+    limits:
+      cpu: 1
+      memory: 1Gi
+    requests:
+      cpu: 300m
+      memory: 512Mi
+
+# Database configuration for production
+database:
+  enabled: false  # Typically managed separately in production
+  postgresql:
+    auth:
+      username: "prod_user"
+      password: "prod_password"
+      database: "prod_db"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 2000
+
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true  # Enhanced security in production
+  runAsNonRoot: true  # Enhanced security in production
+  runAsUser: 1000
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Production-specific settings
+production:
+  enabled: true
+  debug: false
+  logLevel: "info"

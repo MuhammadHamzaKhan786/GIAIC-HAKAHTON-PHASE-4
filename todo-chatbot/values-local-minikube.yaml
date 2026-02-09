@@ -1,0 +1,117 @@
+# Local Minikube development values for todo-chatbot
+# Optimized for local development with minikube
+
+frontend:
+  replicaCount: 1
+  image:
+    repository: todo-frontend
+    pullPolicy: IfNotPresent  # Use local images first
+    tag: "latest"
+  service:
+    type: NodePort  # Expose via NodePort for minikube access
+    port: 3000
+    targetPort: 3000
+    nodePort: 30080  # Fixed NodePort for consistent access
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts:
+      - host: todo.local
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+backend:
+  replicaCount: 1
+  image:
+    repository: todo-backend
+    pullPolicy: IfNotPresent  # Use local images first
+    tag: "latest"
+  service:
+    type: NodePort  # Expose via NodePort for minikube access
+    port: 8000
+    targetPort: 8000
+    nodePort: 30081  # Fixed NodePort for consistent access
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts:
+      - host: api.todo.local
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+  env:
+    # Environment variables for local development
+    # Using NeonDB connection string from original values
+    DATABASE_URL: "postgresql://neondb_owner:npg_9KEW3xclnqAw@ep-sweet-mud-ahzwazhc-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require"
+    JWT_SECRET: "local-dev-jwt-secret-change-in-production"
+    BETTER_AUTH_SECRET: "local-better-auth-secret-change-in-production"
+    # OpenAI API key should be set via secret in production
+    OPENAI_API_KEY: ""
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+# Database configuration (if using local postgres)
+database:
+  enabled: false  # Set to true if you want to deploy postgres with the app
+  postgresql:
+    auth:
+      username: "todo_user"
+      password: "todo_password"
+      database: "todo_db"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 2000
+
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false  # Allow writes for local dev
+  runAsNonRoot: false  # Simplified for local dev
+  runAsUser: 1000
+
+resources: {}
+  # Limits and requests are set per-component above
+
+autoscaling:
+  enabled: false
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Additional configuration for local development
+local:
+  devMode: true
+  # Enable debugging features for local development
+  debug: true

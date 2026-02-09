@@ -1,0 +1,64 @@
+# Docker ignore file for FastAPI backend
+
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+.coverage
+.tox
+.nox
+.pytest_cache
+.hypothesis
+
+# Virtual environments
+venv
+env
+ENV
+.venv
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Local environment
+.env
+.env.local
+.env.production
+.env.test
+
+# Database
+*.db
+*.db.*
+
+# Node modules (if any frontend)
+node_modules
+
+# Documentation
+docs/_build
+
+# Backend specific ignores (since we're copying the entire backend directory)
+backend/mcp/__pycache__
+backend/__pycache__
+backend/src/__pycache__
+backend/api/__pycache__
+backend/models/__pycache__
+backend/agent/__pycache__
+backend/services/__pycache__
+backend/tests/

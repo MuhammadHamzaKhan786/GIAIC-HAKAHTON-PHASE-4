@@ -1,0 +1,52 @@
+# Local development values for todo-chatbot
+
+frontend:
+  replicaCount: 1
+  image:
+    repository: todo-frontend
+    pullPolicy: IfNotPresent  # Use IfNotPresent to check local first
+    tag: "latest"
+  service:
+    type: NodePort
+    port: 3000
+  ingress:
+    enabled: false
+
+backend:
+  replicaCount: 1
+  image:
+    repository: todo-backend
+    pullPolicy: IfNotPresent  # Use IfNotPresent to check local first
+    tag: "latest"
+  service:
+    type: NodePort
+    port: 8000
+  ingress:
+    enabled: false
+  env:
+    DATABASE_URL: "postgresql://neondb_owner:npg_9KEW3xclnqAw@ep-sweet-mud-ahzwazhc-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require"
+    JWT_SECRET: "your-super-secret-jwt-key-change-this-in-production"
+    BETTER_AUTH_SECRET: "your-better-auth-secret"
+    OPENAI_API_KEY: "your-openai-api-key-here"
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext: {}
+
+securityContext: {}
+
+resources: {}
+
+autoscaling:
+  enabled: false
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
